@@ -18,8 +18,47 @@ const menuLinks = {
     ]
 };
 
-// Sets up a logged-in page: checks who is logged in, sends them away if they
-// shouldn't be here, draws the menu for their role and hooks up Log out
+// Draws the top menu. A logged-in user gets their role's links, their name and Log out.
+// A visitor (user is null) gets Browse, Log in and Sign up
+function drawNavbar(user) {
+    let linksHtml = '';
+    let rightSide = '';
+
+    if (user) {
+        for (const [page, label] of menuLinks[user.role]) {
+            linksHtml += `<li class="nav-item"><a class="nav-link" href="${page}">${label}</a></li>`;
+        }
+        rightSide = `
+            <a class="btn btn-sm btn-outline-light me-2" href="account.html">${esc(user.fullName)}</a>
+            <button id="logoutButton" class="btn btn-sm btn-light">Log out</button>
+        `;
+    } else {
+        linksHtml = '<li class="nav-item"><a class="nav-link" href="index.html">Browse properties</a></li>';
+        rightSide = `
+            <a class="btn btn-sm btn-outline-light me-2" href="login.html">Log in</a>
+            <a class="btn btn-sm btn-light" href="signup.html">Sign up</a>
+        `;
+    }
+
+    document.getElementById('navbar').innerHTML = `
+        <nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
+            <div class="container">
+                <a class="navbar-brand" href="index.html">EstateEase</a>
+                <ul class="navbar-nav me-auto">${linksHtml}</ul>
+                ${rightSide}
+            </div>
+        </nav>
+    `;
+
+    if (user) {
+        document.getElementById('logoutButton').addEventListener('click', async () => {
+            await apiRequest('/auth/logout', 'POST');
+            window.location.href = 'login.html';
+        });
+    }
+}
+
+// For logged-in pages: sends visitors to the login page and users with the wrong role to their own dashboard
 async function setupPage(requiredRole) {
     const { ok, data } = await apiRequest('/auth/me');
     if (!ok) {
@@ -33,26 +72,14 @@ async function setupPage(requiredRole) {
         return null;
     }
 
-    let linksHtml = '';
-    for (const [page, label] of menuLinks[user.role]) {
-        linksHtml += `<li class="nav-item"><a class="nav-link" href="${page}">${label}</a></li>`;
-    }
+    drawNavbar(user);
+    return user;
+}
 
-    document.getElementById('navbar').innerHTML = `
-        <nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
-            <div class="container">
-                <span class="navbar-brand">EstateEase</span>
-                <ul class="navbar-nav me-auto">${linksHtml}</ul>
-                <a class="btn btn-sm btn-outline-light me-2" href="account.html">${esc(user.fullName)}</a>
-                <button id="logoutButton" class="btn btn-sm btn-light">Log out</button>
-            </div>
-        </nav>
-    `;
-
-    document.getElementById('logoutButton').addEventListener('click', async () => {
-        await apiRequest('/auth/logout', 'POST');
-        window.location.href = 'login.html';
-    });
-
+// For pages anyone can see: works for visitors and logged-in users, nobody gets sent away
+async function setupPublicPage() {
+    const { ok, data } = await apiRequest('/auth/me');
+    const user = ok ? data.user : null;
+    drawNavbar(user);
     return user;
 }

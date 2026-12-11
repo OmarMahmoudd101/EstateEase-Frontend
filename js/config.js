@@ -1,11 +1,12 @@
 // The backend's address. Same hostname as this page, so the login cookie is sent with every request
 const API = 'http://127.0.0.1:5000';
 
-// Makes text safe to put into the page, so nobody can sneak in HTML or scripts (stops XSS)
+// Makes text safe to put into the page, so nobody can sneak in HTML or scripts (stops XSS).
+// Quotes are escaped too, so it's also safe inside attributes like src="..."
 function esc(value) {
     const div = document.createElement('div');
     div.textContent = value ?? '';
-    return div.innerHTML;
+    return div.innerHTML.replace(/"/g, '&quot;');
 }
 
 // Sends a request to the backend with the login cookie, and returns the status and JSON reply
