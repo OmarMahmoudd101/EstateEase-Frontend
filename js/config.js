@@ -30,3 +30,11 @@ function dashboardFor(role) {
     if (role === 'admin') return 'admin.html';
     return 'tenant.html';
 }
+
+// Bootstrap badge colour for each status, so statuses look the same on every page
+function statusBadge(status) {
+    if (['Approved', 'Paid', 'Resolved', 'Available'].includes(status)) return 'bg-success';
+    if (['Rejected', 'Overdue'].includes(status)) return 'bg-danger';
+    if (['In Progress', 'Rented'].includes(status)) return 'bg-info text-dark';
+    return 'bg-warning text-dark';
+}
