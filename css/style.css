@@ -1,0 +1,14 @@
+/* Small additions on top of Bootstrap */
+body {
+    background-color: #f4f6f9;
+}
+
+.auth-card {
+    max-width: 420px;
+    margin: 60px auto;
+}
+
+.property-image {
+    height: 200px;
+    object-fit: cover;
+}

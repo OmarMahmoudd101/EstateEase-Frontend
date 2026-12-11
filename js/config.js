@@ -1,0 +1,32 @@
+// The backend's address. Same hostname as this page, so the login cookie is sent with every request
+const API = 'http://127.0.0.1:5000';
+
+// Makes text safe to put into the page, so nobody can sneak in HTML or scripts (stops XSS)
+function esc(value) {
+    const div = document.createElement('div');
+    div.textContent = value ?? '';
+    return div.innerHTML;
+}
+
+// Sends a request to the backend with the login cookie, and returns the status and JSON reply
+async function apiRequest(path, method = 'GET', body = null) {
+    const options = {
+        method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' }
+    };
+    if (body) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(API + path, options);
+    const data = await response.json().catch(() => ({}));
+    return { ok: response.ok, status: response.status, data };
+}
+
+// Which page each role goes to after logging in
+function dashboardFor(role) {
+    if (role === 'landlord') return 'landlord.html';
+    if (role === 'admin') return 'admin.html';
+    return 'tenant.html';
+}
