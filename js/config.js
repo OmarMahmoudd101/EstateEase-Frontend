@@ -1,5 +1,5 @@
 // The backend's address. Same hostname as this page, so the login cookie is sent with every request
-const API = 'http://127.0.0.1:5000';
+const API = 'https://127.0.0.1:5000';
 
 // Makes text safe to put into the page, so nobody can sneak in HTML or scripts (stops XSS).
 // Quotes are escaped too, so it's also safe inside attributes like src="..."
