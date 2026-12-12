@@ -1,3 +1,7 @@
+// Applications from the last load, so the popup can show who and what is being approved
+let receivedApplications = [];
+let approvingId = null;
+
 async function loadApplications() {
     const table = document.getElementById('applicationsTable');
     const { ok, data } = await apiRequest('/applications/received');
@@ -7,13 +11,14 @@ async function loadApplications() {
         return;
     }
 
-    if (data.applications.length === 0) {
+    receivedApplications = data.applications;
+    if (receivedApplications.length === 0) {
         table.innerHTML = '<tr><td colspan="6">No one has applied to your properties yet.</td></tr>';
         return;
     }
 
     let rows = '';
-    for (const application of data.applications) {
+    for (const application of receivedApplications) {
         // Only pending applications can still be decided, so only they get buttons
         let buttons = '';
         if (application.STATUS === 'Pending') {
@@ -37,18 +42,32 @@ async function loadApplications() {
     table.innerHTML = rows;
 }
 
-async function decide(id, status) {
-    // Approving rents out the property and rejects everyone else who applied, so ask first
-    if (status === 'Approved' && !confirm('Approve this tenant? The property will be marked as rented and other pending applications will be rejected.')) {
+// Approving opens the popup first because it can't be undone, rejecting is sent straight away
+function decide(id, status) {
+    if (status === 'Approved') {
+        const application = receivedApplications.find((item) => item.ID === id);
+        approvingId = id;
+        document.getElementById('approveTenant').textContent = application.TENANT_NAME;
+        document.getElementById('approveProperty').textContent = application.TITLE;
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('approveModal')).show();
         return;
     }
+    sendDecision(id, status);
+}
 
+// Saves the decision and reloads the table
+async function sendDecision(id, status) {
     const { ok, data } = await apiRequest(`/applications/${id}`, 'PUT', { status });
     const message = document.getElementById('message');
     message.className = ok ? 'small mb-3 text-success' : 'small mb-3 text-danger';
     message.textContent = data.message;
     if (ok) loadApplications();
 }
+
+document.getElementById('confirmApprove').addEventListener('click', () => {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('approveModal')).hide();
+    sendDecision(approvingId, 'Approved');
+});
 
 async function start() {
     const user = await setupPage('landlord');
