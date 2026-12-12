@@ -12,6 +12,7 @@
 
     <div class="container">
         <h1 class="h4 mb-3">Users</h1>
+        <div id="userMessage" class="small mb-3"></div>
 
         <div class="row mb-3">
             <div class="col-md-8 mb-2">
@@ -34,10 +35,11 @@
                     <th>Email</th>
                     <th>Role</th>
                     <th>Joined</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody id="usersTable">
-                <tr><td colspan="4">Loading...</td></tr>
+                <tr><td colspan="5">Loading...</td></tr>
             </tbody>
         </table>
 
@@ -58,6 +60,27 @@
                 <tr><td colspan="6">Loading...</td></tr>
             </tbody>
         </table>
+    </div>
+
+    <div class="modal fade" id="deleteUserModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Deleting <strong id="deleteUserName"></strong> also deletes their properties, applications, rent records and maintenance requests.</p>
+                    <label for="deleteUserReason" class="form-label">Reason</label>
+                    <textarea id="deleteUserReason" class="form-control" rows="2"></textarea>
+                    <div id="deleteUserError" class="small text-danger mt-2"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="confirmDeleteUser" class="btn btn-danger">Delete</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="modal fade" id="removeModal" tabindex="-1">
