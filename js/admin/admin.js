@@ -2,29 +2,6 @@
 let allListings = [];
 let removingId = null;
 
-async function loadUsers() {
-    const table = document.getElementById('usersTable');
-    const { ok, data } = await apiRequest('/admin/users');
-
-    if (!ok) {
-        table.innerHTML = `<tr><td colspan="4" class="text-danger">${esc(data.message)}</td></tr>`;
-        return;
-    }
-
-    let rows = '';
-    for (const user of data.users) {
-        rows += `
-            <tr>
-                <td>${esc(user.FULL_NAME)}</td>
-                <td>${esc(user.EMAIL)}</td>
-                <td>${esc(user.ROLE)}</td>
-                <td>${esc(user.CREATED_AT.slice(0, 10))}</td>
-            </tr>
-        `;
-    }
-    table.innerHTML = rows;
-}
-
 async function loadListings() {
     const table = document.getElementById('listingsTable');
     const { ok, data } = await apiRequest('/admin/properties');
