@@ -37,5 +37,6 @@ function statusBadge(status) {
     if (['Approved', 'Paid', 'Resolved', 'Available'].includes(status)) return 'bg-success';
     if (['Rejected', 'Overdue'].includes(status)) return 'bg-danger';
     if (['In Progress', 'Rented'].includes(status)) return 'bg-info text-dark';
+    if (status === 'Ended') return 'bg-secondary';
     return 'bg-warning text-dark';
 }

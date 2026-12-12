@@ -1,6 +1,7 @@
-// The landlord's properties, kept so the Edit and Delete buttons can find one by its ID
+// The landlord's properties, kept so the buttons can find one by its ID
 let myProperties = [];
 let deletingId = null;
+let endingId = null;
 
 async function loadProperties() {
     const table = document.getElementById('propertiesTable');
@@ -19,6 +20,11 @@ async function loadProperties() {
 
     let rows = '';
     for (const property of myProperties) {
+        // Only rented properties have a tenancy to end
+        const endButton = property.STATUS === 'Rented'
+            ? `<button class="btn btn-sm btn-outline-warning" onclick="endTenancy(${property.ID})">End tenancy</button>`
+            : '';
+
         rows += `
             <tr>
                 <td>${esc(property.TITLE)}</td>
@@ -27,6 +33,7 @@ async function loadProperties() {
                 <td>${esc(property.PRICE)} EGP</td>
                 <td><span class="badge ${statusBadge(property.STATUS)}">${esc(property.STATUS)}</span></td>
                 <td class="text-end">
+                    ${endButton}
                     <button class="btn btn-sm btn-outline-primary" onclick="editProperty(${property.ID})">Edit</button>
                     <button class="btn btn-sm btn-outline-danger" onclick="deleteProperty(${property.ID})">Delete</button>
                 </td>
@@ -50,14 +57,34 @@ function deleteProperty(id) {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal')).show();
 }
 
+// Opens the end tenancy popup for one rented property
+function endTenancy(id) {
+    const property = myProperties.find((item) => item.ID === id);
+    endingId = id;
+    document.getElementById('endTenancyTitle').textContent = property.TITLE;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('endTenancyModal')).show();
+}
+
+// Shows a green or red message above the table
+function showMessage(ok, text) {
+    const message = document.getElementById('message');
+    message.className = ok ? 'small mb-3 text-success' : 'small mb-3 text-danger';
+    message.textContent = text;
+}
+
 // Deletes the property once the landlord confirms in the popup
 document.getElementById('confirmDelete').addEventListener('click', async () => {
     bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal')).hide();
-
     const { ok, data } = await apiRequest(`/properties/${deletingId}`, 'DELETE');
-    const message = document.getElementById('message');
-    message.className = ok ? 'small mb-3 text-success' : 'small mb-3 text-danger';
-    message.textContent = data.message;
+    showMessage(ok, data.message);
+    if (ok) loadProperties();
+});
+
+// Ends the tenancy once the landlord confirms in the popup
+document.getElementById('confirmEndTenancy').addEventListener('click', async () => {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('endTenancyModal')).hide();
+    const { ok, data } = await apiRequest(`/properties/${endingId}/end-tenancy`, 'PUT');
+    showMessage(ok, data.message);
     if (ok) loadProperties();
 });
 
