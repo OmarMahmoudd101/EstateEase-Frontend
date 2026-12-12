@@ -45,7 +45,10 @@ function drawNavbar(user) {
     document.getElementById('navbar').innerHTML = `
         <nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
             <div class="container">
-                <a class="navbar-brand" href="index.html">EstateEase</a>
+                <a class="navbar-brand d-flex align-items-center" href="index.html">
+                    <img src="images/logo.png" alt="" width="32" height="32" class="bg-white rounded p-1 me-2">
+                    EstateEase
+                </a>
                 <ul class="navbar-nav me-auto">${linksHtml}</ul>
                 ${rightSide}
             </div>

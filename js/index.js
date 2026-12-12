@@ -21,6 +21,15 @@ function propertyCard(property) {
     `;
 }
 
+// Fills the dropdown under the search box with the last 3 searches from the cookie
+function showSearchHistory(searchHistory) {
+    let options = '';
+    for (const search of searchHistory) {
+        options += `<option value="${esc(search)}"></option>`;
+    }
+    document.getElementById('searchHistory').innerHTML = options;
+}
+
 async function loadProperties(location) {
     const list = document.getElementById('propertyList');
     const { ok, data } = await apiRequest(`/properties?location=${encodeURIComponent(location)}`);
@@ -29,6 +38,9 @@ async function loadProperties(location) {
         list.innerHTML = `<p class="text-danger">${esc(data.message)}</p>`;
         return;
     }
+
+    showSearchHistory(data.searchHistory);
+
     if (data.properties.length === 0) {
         list.innerHTML = '<p>No available properties match your search.</p>';
         return;
@@ -61,13 +73,7 @@ document.getElementById('searchForm').addEventListener('submit', (event) => {
 
 async function start() {
     await setupPublicPage();
-
-    // Ask once without a search to read the lastSearch cookie, then run that search if there was one
-    const { data } = await apiRequest('/properties');
-    const lastSearch = data.lastSearch || '';
-    document.getElementById('location').value = lastSearch;
-
-    loadProperties(lastSearch);
+    loadProperties('');
     loadLastViewed();
 }
 

@@ -11,11 +11,14 @@
     <div id="navbar"></div>
 
     <div class="container">
+        <img src="images/banner.png" class="w-100 rounded mb-3" style="height: 220px; object-fit: cover;" alt="Bright living room overlooking Cairo">
+
         <h1 class="h4 mb-3">Find a home to rent</h1>
         <div id="countdown" class="alert alert-dark text-center mb-3"></div>
 
         <form id="searchForm" class="d-flex mb-3">
-            <input type="text" id="location" class="form-control me-2" placeholder="Search by area, for example Maadi">
+            <input type="text" id="location" class="form-control me-2" list="searchHistory" autocomplete="off" placeholder="Search by area, for example Maadi">
+            <datalist id="searchHistory"></datalist>
             <button type="submit" class="btn btn-primary">Search</button>
         </form>
 
@@ -26,7 +29,7 @@
     <script src="js/config.js"></script>
     <script src="js/pageSetup.js"></script>
     <script src="js/notifications.js"></script>
-    <script src="js/countdown.js"></script>
     <script src="js/index.js"></script>
+    <script src="js/countdown.js"></script>
 </body>
 </html>
