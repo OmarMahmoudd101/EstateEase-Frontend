@@ -68,11 +68,16 @@ function drawNavbar(user) {
     }
 }
 
+// Sends the user to the login page, adding the reason code if the server gave one
+function goToLogin(reason) {
+    window.location.href = reason ? `login.html?reason=${encodeURIComponent(reason)}` : 'login.html';
+}
+
 // For logged-in pages: sends visitors to login and wrong roles to their own dashboard
 async function setupPage(requiredRole) {
     const { ok, data } = await apiRequest('/auth/me');
     if (!ok) {
-        window.location.href = 'login.html';
+        goToLogin(data.reason);
         return null;
     }
 

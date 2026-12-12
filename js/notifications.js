@@ -9,9 +9,14 @@ function startNotifications() {
     notificationTimer = setInterval(checkNotifications, 15000);
 }
 
-// Updates the red count and pops up new notifications, but not on the first check after the page opens
+// Updates the red count and pops up new notifications, but not on the first check after the page opens.
+// If the session is over, it sends the user to the login page with the reason
 async function checkNotifications() {
-    const { ok, data } = await apiRequest('/notifications');
+    const { ok, status, data } = await apiRequest('/notifications');
+    if (status === 401) {
+        goToLogin(data.reason);
+        return;
+    }
     if (!ok) return;
 
     const count = data.notifications.length;
