@@ -18,8 +18,7 @@ const menuLinks = {
     ]
 };
 
-// Draws the top menu. A logged-in user gets their role's links, their name and Log out.
-// A visitor (user is null) gets Browse, Log in and Sign up
+// Draws the top menu: role links, notifications and Log out for users, Log in and Sign up for visitors
 function drawNavbar(user) {
     let linksHtml = '';
     let rightSide = '';
@@ -29,6 +28,9 @@ function drawNavbar(user) {
             linksHtml += `<li class="nav-item"><a class="nav-link" href="${page}">${label}</a></li>`;
         }
         rightSide = `
+            <button id="bellButton" class="btn btn-sm btn-outline-light me-2">
+                Notifications <span id="bellCount" class="badge bg-danger d-none">0</span>
+            </button>
             <a class="btn btn-sm btn-outline-light me-2" href="account.html">${esc(user.fullName)}</a>
             <button id="logoutButton" class="btn btn-sm btn-light">Log out</button>
         `;
@@ -48,6 +50,9 @@ function drawNavbar(user) {
                 ${rightSide}
             </div>
         </nav>
+        <div class="container">
+            <div id="notificationPanel" class="card mb-4 d-none"></div>
+        </div>
     `;
 
     if (user) {
@@ -55,10 +60,12 @@ function drawNavbar(user) {
             await apiRequest('/auth/logout', 'POST');
             window.location.href = 'login.html';
         });
+        document.getElementById('bellButton').addEventListener('click', openNotifications);
+        startNotifications();
     }
 }
 
-// For logged-in pages: sends visitors to the login page and users with the wrong role to their own dashboard
+// For logged-in pages: sends visitors to login and wrong roles to their own dashboard
 async function setupPage(requiredRole) {
     const { ok, data } = await apiRequest('/auth/me');
     if (!ok) {
@@ -76,7 +83,7 @@ async function setupPage(requiredRole) {
     return user;
 }
 
-// For pages anyone can see: works for visitors and logged-in users, nobody gets sent away
+// For pages anyone can see, visitors included
 async function setupPublicPage() {
     const { ok, data } = await apiRequest('/auth/me');
     const user = ok ? data.user : null;
