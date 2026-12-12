@@ -1,3 +1,7 @@
+// Every listing from the last load, so the popup can show the title of the one being removed
+let allListings = [];
+let removingId = null;
+
 async function loadUsers() {
     const table = document.getElementById('usersTable');
     const { ok, data } = await apiRequest('/admin/users');
@@ -29,13 +33,15 @@ async function loadListings() {
         table.innerHTML = `<tr><td colspan="6" class="text-danger">${esc(data.message)}</td></tr>`;
         return;
     }
-    if (data.properties.length === 0) {
+
+    allListings = data.properties;
+    if (allListings.length === 0) {
         table.innerHTML = '<tr><td colspan="6">There are no listings.</td></tr>';
         return;
     }
 
     let rows = '';
-    for (const property of data.properties) {
+    for (const property of allListings) {
         rows += `
             <tr>
                 <td>${esc(property.TITLE)}</td>
@@ -52,17 +58,34 @@ async function loadListings() {
     table.innerHTML = rows;
 }
 
-async function removeListing(id) {
-    // The backend refuses a removal without a reason, so ask for one first
-    const reason = prompt('Why are you removing this listing? Its applications, rent records and maintenance requests will be deleted too.');
-    if (reason === null) return; // the admin clicked Cancel
+// Opens the popup for one listing with an empty reason box
+function removeListing(id) {
+    const property = allListings.find((item) => item.ID === id);
+    removingId = id;
 
-    const { ok, data } = await apiRequest(`/admin/properties/${id}`, 'DELETE', { reason });
-    const message = document.getElementById('message');
-    message.className = ok ? 'small mb-3 text-success' : 'small mb-3 text-danger';
-    message.textContent = data.message;
-    if (ok) loadListings();
+    document.getElementById('removeTitle').textContent = property.TITLE;
+    document.getElementById('removeReason').value = '';
+    document.getElementById('removeError').textContent = '';
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('removeModal')).show();
 }
+
+// Sends the removal with the reason, errors stay inside the popup
+document.getElementById('confirmRemove').addEventListener('click', async () => {
+    const reason = document.getElementById('removeReason').value.trim();
+    const { ok, data } = await apiRequest(`/admin/properties/${removingId}`, 'DELETE', { reason });
+
+    if (!ok) {
+        document.getElementById('removeError').textContent = data.message;
+        return;
+    }
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('removeModal')).hide();
+    const message = document.getElementById('message');
+    message.className = 'small mb-3 text-success';
+    message.textContent = data.message;
+    loadListings();
+});
 
 async function start() {
     const user = await setupPage('admin');
