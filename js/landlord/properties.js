@@ -1,5 +1,6 @@
-// The landlord's properties, kept so the Edit button can find one by its ID
+// The landlord's properties, kept so the Edit and Delete buttons can find one by its ID
 let myProperties = [];
+let deletingId = null;
 
 async function loadProperties() {
     const table = document.getElementById('propertiesTable');
@@ -41,13 +42,24 @@ function editProperty(id) {
     startEditing(property);
 }
 
-async function deleteProperty(id) {
-    const { ok, data } = await apiRequest(`/properties/${id}`, 'DELETE');
+// Opens the popup with the property's title so the landlord can check it's the right one
+function deleteProperty(id) {
+    const property = myProperties.find((item) => item.ID === id);
+    deletingId = id;
+    document.getElementById('deleteTitle').textContent = property.TITLE;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal')).show();
+}
+
+// Deletes the property once the landlord confirms in the popup
+document.getElementById('confirmDelete').addEventListener('click', async () => {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal')).hide();
+
+    const { ok, data } = await apiRequest(`/properties/${deletingId}`, 'DELETE');
     const message = document.getElementById('message');
     message.className = ok ? 'small mb-3 text-success' : 'small mb-3 text-danger';
     message.textContent = data.message;
     if (ok) loadProperties();
-}
+});
 
 async function start() {
     const user = await setupPage('landlord');
